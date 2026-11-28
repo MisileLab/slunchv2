@@ -194,7 +194,7 @@ jobs:
         run: |
           set -euo pipefail
           cd android
-          ./gradlew app:assembleRelease app:bundleRelease --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx6144m -XX:MaxMetaspaceSize=512m" -PreactNativeArchitectures=arm64-v8a
+          ./gradlew app:assembleRelease app:bundleRelease --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx6144m -XX:MaxMetaspaceSize=1536m" -PreactNativeArchitectures=arm64-v8a
 
       - name: Verify release artifacts
         id: artifacts
