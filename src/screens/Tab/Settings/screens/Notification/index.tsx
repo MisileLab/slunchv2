@@ -1,12 +1,12 @@
 import dayjs from 'dayjs';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Keyboard, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import DatePicker from 'react-native-date-picker';
 
 import Content from '../../components/Content';
 import { addKeywordNotification, addMealNotification, addTimetableNotification, checkMealNotification, editKeywordNotification, editMealNotification, editTimetableTime, removeKeywordNotification, removeMealNotification, removeTimetableNotification } from '@/api';
 import Card from '@/components/Card';
 import Container from '@/components/Container';
+import TimeWheelPicker from '@/components/TimeWheelPicker';
 import ToggleSwitch from '@/components/ToggleSwitch';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useUser } from '@/contexts/UserContext';
@@ -557,7 +557,7 @@ const Notification = () => {
               <Text style={[typography.subtitle, { color: theme.primaryText, fontWeight: '600', alignSelf: 'flex-start' }]}>급식 알림 시간</Text>
               <Text style={[typography.body, { color: theme.primaryText, fontWeight: '300', alignSelf: 'flex-start' }]}>급식 알림을 받을 시간을 설정해보세요.</Text>
             </View>
-            <DatePicker mode="time" date={mealTime} theme="dark" dividerColor={theme.secondaryText} onDateChange={setMealTime} />
+            <TimeWheelPicker date={mealTime} onDateChange={setMealTime} />
           </BottomSheetView>
         </BottomSheet>
       )}
@@ -579,7 +579,7 @@ const Notification = () => {
               <Text style={[typography.subtitle, { color: theme.primaryText, fontWeight: '600', alignSelf: 'flex-start' }]}>시간표 알림 시간</Text>
               <Text style={[typography.body, { color: theme.primaryText, fontWeight: '300', alignSelf: 'flex-start' }]}>원하는 시간으로 설정해보세요.</Text>
             </View>
-            <DatePicker mode="time" date={timetableTime} theme="dark" dividerColor={theme.secondaryText} onDateChange={setTimetableTime} />
+            <TimeWheelPicker date={timetableTime} onDateChange={setTimetableTime} />
           </BottomSheetView>
         </BottomSheet>
       )}

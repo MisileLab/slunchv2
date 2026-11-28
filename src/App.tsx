@@ -5,7 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { hideSplash } from 'react-native-splash-view';
 import Toast from 'react-native-toast-message';
-import VersionCheck from 'react-native-version-check';
+import { VersionCheck } from 'react-native-nitro-version-check';
 
 import { typography } from './theme';
 import { AuthProvider } from '@/contexts/AuthContext';
@@ -54,13 +54,14 @@ const App = () => {
 
   const checkForUpdate = async () => {
     try {
-      const res = await VersionCheck.needUpdate({ depth: 2 });
-      if (res && res.isNeeded && res.storeUrl) {
+      // level 'minor' matches the old needUpdate({ depth: 2 }): compare major.minor only
+      if (await VersionCheck.needsUpdate({ level: 'minor' })) {
+        const storeUrl = await VersionCheck.getStoreUrl();
         Alert.alert(
           '새로운 버전이 출시되었습니다',
           '앱을 업데이트 해주세요',
           [
-            { text: '업데이트', onPress: () => Linking.openURL(res.storeUrl) },
+            { text: '업데이트', onPress: () => Linking.openURL(storeUrl) },
             { text: '취소', style: 'cancel' },
           ],
           { cancelable: true },

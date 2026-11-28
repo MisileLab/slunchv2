@@ -92,12 +92,12 @@ jest.mock('@sentry/react-native', () => ({
   mobileReplayIntegration: jest.fn(() => ({})),
   wrap: component => component,
 }));
-jest.mock('react-native-version-check', () => ({
-  __esModule: true,
-  default: {
-    needUpdate: jest.fn(async () => ({ isNeeded: false })),
-    getCurrentVersion: jest.fn(async () => '0.0.0-test'),
-    getCurrentBuildNumber: jest.fn(async () => '0'),
+jest.mock('react-native-nitro-version-check', () => ({
+  VersionCheck: {
+    version: '0.0.0-test',
+    buildNumber: '0',
+    needsUpdate: jest.fn(async () => false),
+    getStoreUrl: jest.fn(async () => ''),
   },
 }));
 jest.mock('react-native-splash-view', () => ({
@@ -113,18 +113,6 @@ jest.mock('@react-native-vector-icons/fontawesome6', () => {
       <Text ref={ref} {...props}>
         {children}
       </Text>
-    )),
-  };
-});
-jest.mock('react-native-linear-gradient', () => {
-  const React = require('react');
-  const { View } = require('react-native');
-  return {
-    __esModule: true,
-    default: React.forwardRef(({ children, ...props }, ref) => (
-      <View ref={ref} {...props}>
-        {children}
-      </View>
     )),
   };
 });
@@ -157,14 +145,6 @@ jest.mock('@sayem314/react-native-keep-awake', () => ({
 jest.mock('react-native-haptic-feedback', () => ({
   trigger: jest.fn(),
 }));
-jest.mock('react-native-date-picker', () => {
-  const React = require('react');
-  const { View } = require('react-native');
-  return {
-    __esModule: true,
-    default: React.forwardRef((props, ref) => <View ref={ref} {...props} />),
-  };
-});
 jest.mock('react-native-view-shot', () => {
   const React = require('react');
   const { View } = require('react-native');

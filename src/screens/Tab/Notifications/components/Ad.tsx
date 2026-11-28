@@ -2,7 +2,6 @@ import React from 'react';
 import {useEffect, useState} from 'react';
 import {Text, View} from 'react-native';
 import {NativeAd, NativeAdChoicesPlacement, NativeAdView, NativeAsset, NativeAssetType, NativeMediaAspectRatio, NativeMediaView, TestIds} from 'react-native-google-mobile-ads';
-import LinearGradient from 'react-native-linear-gradient';
 
 import Loading from '@/components/Loading';
 import {useTheme} from '@/contexts/ThemeContext';
@@ -37,7 +36,7 @@ const Ad = ({adUnitId}: {adUnitId: string}) => {
 
   return (
     <View style={{borderBottomLeftRadius: 8, borderBottomRightRadius: 8, marginBottom: 16, backgroundColor: theme.card, overflow: 'hidden'}}>
-      {isDark && <LinearGradient colors={[theme.background, 'transparent']} style={{position: 'absolute', top: 0, left: 0, right: 0, height: 15, zIndex: 10}} />}
+      {isDark && <View style={{position: 'absolute', top: 0, left: 0, right: 0, height: 15, zIndex: 10, backgroundImage: `linear-gradient(to bottom, ${theme.background}, transparent)`}} />}
       <NativeAdView nativeAd={nativeAd}>
         <NativeMediaView resizeMode="cover" style={{width: '100%', aspectRatio: 16 / 9}} />
         <View style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'space-between', alignItems: 'flex-end', flexDirection: 'row', paddingHorizontal: 16, marginBottom: 16}}>

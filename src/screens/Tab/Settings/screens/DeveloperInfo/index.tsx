@@ -9,7 +9,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 const DeveloperCard = ({ name, role, profileImage, isFurry }: { name: string; role: string; profileImage?: string; isFurry?: boolean }) => {
   const { theme, typography, setThemeMode } = useTheme();
   const tapCountRef = useRef(0);
-  const tapTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const tapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleProfileTap = () => {
     if (!isFurry) return;

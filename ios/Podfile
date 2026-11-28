@@ -8,22 +8,30 @@ require Pod::Executable.execute_command('node', ['-p',
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
-linkage = ENV['USE_FRAMEWORKS']
-if linkage != nil
-  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
-  use_frameworks! :linkage => linkage.to_sym
+# React Native Firebase 27 resolves Firebase 13 through Swift Package Manager only,
+# which requires dynamic frameworks (https://rnfirebase.io/ios-spm).
+use_frameworks! :linkage => :dynamic
+
+# Google Mobile Ads / UMP ship static frameworks, so the ads pod stays static inside
+# the dynamic graph, and CocoaPods' static-transitive check is skipped for it.
+# Recipe: https://docs.page/invertase/react-native-google-mobile-ads/firebase
+$RNGoogleMobileAdsAsStaticFramework = true
+pre_install do |_installer|
+  Pod::Installer::Xcode::TargetValidator.send(
+    :define_method,
+    :verify_no_static_framework_transitive_dependencies,
+  ) {}
 end
+
+# Resolve GoogleSignIn through SPM too, so it shares AppCheckCore, GoogleUtilities and
+# GTMSessionFetcher with Firebase instead of linking them twice.
+$RNGoogleSigninDependencyManager = 'spm'
+
+$RNFirebaseAnalyticsWithoutAdIdSupport = true
 
 target 'slunchv2' do
   config = use_native_modules!
 
-  pod 'FirebaseCore', :modular_headers => true
-  pod 'GoogleUtilities', :modular_headers => true
-  
-  use_frameworks! :linkage => :static
-  $RNGoogleMobileAdsAsStaticFramework = true
-  $RNFirebaseAnalyticsWithoutAdIdSupport=true
-  
   use_react_native!(
     :path => config[:reactNativePath],
     # An absolute path to your application root.
