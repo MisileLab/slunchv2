@@ -13,7 +13,7 @@ interface Props {
 const SlotMachine = ({list, height = 45, delay = 1500, duration = 500, style}: Props) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const translateY = useSharedValue(-height);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const animationRef = useRef<boolean>(true);
 
   list = list.sort(() => Math.random() - 0.5);

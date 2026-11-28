@@ -7,7 +7,7 @@ const axios = require('axios');
 const requestAttempts: string[] = [];
 const originalAxiosAdapter = axios.defaults.adapter;
 const originalAxiosCreate = axios.create;
-const originalFetch = global.fetch;
+const originalFetch = globalThis.fetch;
 
 const guardedAxiosAdapter: AxiosAdapter = async config => {
   const url = String(config.url ?? '');
@@ -21,7 +21,7 @@ jest.spyOn(axios, 'create').mockImplementation((...args: unknown[]) => {
   client.defaults.adapter = guardedAxiosAdapter;
   return client;
 });
-global.fetch = ((input: RequestInfo | URL) => {
+globalThis.fetch = ((input: RequestInfo | URL) => {
   const url = String(input);
   requestAttempts.push(url);
   throw new Error(`Unexpected network request: ${url}`);
@@ -96,7 +96,7 @@ test('first-open onboarding navigates from intro to school search', async () => 
           jest.useRealTimers();
         }
         axios.defaults.adapter = originalAxiosAdapter;
-        global.fetch = originalFetch;
+        globalThis.fetch = originalFetch;
         await AsyncStorage.clear();
       }
     }

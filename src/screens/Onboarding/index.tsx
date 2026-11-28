@@ -3,7 +3,6 @@ import dayjs from 'dayjs';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, FlatList, ImageBackground, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { trigger } from 'react-native-haptic-feedback';
-import LinearGradient from 'react-native-linear-gradient';
 
 import { createStyles } from './styles';
 import { comciganSchoolSearch, getClassList, neisSchoolSearch, removeMealNotification, removeTimetableNotification } from '@/api';
@@ -128,21 +127,21 @@ export const IntroScreen = () => {
 
   return (
     <View style={s.introContainer}>
-      <LinearGradient colors={[theme.background, 'transparent']} start={{ x: 0, y: -0.5 }} end={{ x: 0, y: 1 }} style={s.introGradientTop} />
+      <View style={[s.introGradientTop, { backgroundImage: `linear-gradient(to bottom, ${theme.background} -50%, transparent 100%)` }]} />
       <View style={s.introImageContainer}>
         <ImageBackground blurRadius={5} source={isDark ? require('@/assets/images/onboarding_dark.png') : require('@/assets/images/onboarding_white.png')} style={s.introBackgroundImage} />
       </View>
 
-      <LinearGradient colors={['transparent', theme.background]} style={s.introGradientBottom} />
+      <View style={[s.introGradientBottom, { backgroundImage: `linear-gradient(to bottom, transparent, ${theme.background})` }]} />
 
       <View style={s.introContentWrapper}>
         {/* <View /> */}
         <View style={s.introTopContent}>
           {/* <View style={s.introWelcomeSection}>
             <View style={s.introWelcomeIconContainer}>
-              <LinearGradient colors={[theme.highlight, theme.highlightLight]} style={s.introWelcomeIcon} start={{x: 0, y: 0}} end={{x: 1, y: 1}}>
+              <View style={[s.introWelcomeIcon, {backgroundImage: `linear-gradient(to bottom right, ${theme.highlight}, ${theme.highlightLight})`}]}>
                 <FontAwesome6 name="graduation-cap" iconStyle="solid" size={32} color={theme.white} />
-              </LinearGradient>
+              </View>
             </View>
             <Text style={s.introWelcomeTitle}>학교생활이 더 쉬워져요</Text>
             <Text style={s.introWelcomeSubtitle}>급식, 시간표, 학사일정을{'\n'}한 번에 확인하세요</Text>
@@ -150,34 +149,34 @@ export const IntroScreen = () => {
 
 
           {/* <View style={s.introFeatureGrid}>
-            <LinearGradient colors={[`${theme.highlight}15`, `${theme.highlight}05`]} style={s.introFeatureCard} start={{x: 0, y: 0}} end={{x: 1, y: 1}}>
+            <View style={[s.introFeatureCard, {backgroundImage: `linear-gradient(to bottom right, ${theme.highlight}15, ${theme.highlight}05)`}]}>
               <View style={[s.introFeatureIconWrapper, {backgroundColor: '#FF6B6B'}]}>
                 <FontAwesome6 name="utensils" iconStyle="solid" size={22} color={theme.white} />
               </View>
               <View style={s.introFeatureContent}>
                 <Text style={s.introFeatureTitle}>급식</Text>
               </View>
-            </LinearGradient>
+            </View>
 
-            <LinearGradient colors={[`${theme.highlight}15`, `${theme.highlight}05`]} style={s.introFeatureCard} start={{x: 0, y: 0}} end={{x: 1, y: 1}}>
+            <View style={[s.introFeatureCard, {backgroundImage: `linear-gradient(to bottom right, ${theme.highlight}15, ${theme.highlight}05)`}]}>
               <View style={[s.introFeatureIconWrapper, {backgroundColor: '#4ECDC4'}]}>
                 <FontAwesome6 name="clock" iconStyle="solid" size={22} color={theme.white} />
               </View>
               <View style={s.introFeatureContent}>
                 <Text style={s.introFeatureTitle}>시간표</Text>
               </View>
-            </LinearGradient>
+            </View>
 
-            <LinearGradient colors={[`${theme.highlight}15`, `${theme.highlight}05`]} style={s.introFeatureCard} start={{x: 0, y: 0}} end={{x: 1, y: 1}}>
+            <View style={[s.introFeatureCard, {backgroundImage: `linear-gradient(to bottom right, ${theme.highlight}15, ${theme.highlight}05)`}]}>
               <View style={[s.introFeatureIconWrapper, {backgroundColor: '#95e1aa'}]}>
                 <FontAwesome6 name="calendar-check" iconStyle="solid" size={22} color={theme.white} />
               </View>
               <View style={s.introFeatureContent}>
                 <Text style={s.introFeatureTitle}>학사일정</Text>
               </View>
-            </LinearGradient>
+            </View>
 
-            <LinearGradient colors={[`${theme.highlight}15`, `${theme.highlight}05`]} style={s.introFeatureCard} start={{x: 0, y: 0}} end={{x: 1, y: 1}}>
+            <View style={[s.introFeatureCard, {backgroundImage: `linear-gradient(to bottom right, ${theme.highlight}15, ${theme.highlight}05)`}]}>
               <View style={[s.introFeatureIconWrapper, {backgroundColor: '#a8bde6'}]}>
                 <FontAwesome6 name="id-card" iconStyle="solid" size={22} color={theme.white} />
               </View>
@@ -185,7 +184,7 @@ export const IntroScreen = () => {
                 <Text style={s.introFeatureTitle}>모바일 학생증</Text>
                 <Text style={s.introFeatureDesc}>*일부 고등학교 한정</Text>
               </View>
-            </LinearGradient>
+            </View>
           </View> */}
         </View>
 

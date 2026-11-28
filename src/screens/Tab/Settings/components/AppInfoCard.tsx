@@ -16,7 +16,7 @@ const AppInfoCard = ({ onDeveloperOptionsEnabled }: { onDeveloperOptionsEnabled?
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const [_, setTapCount] = useState(0);
   const [developerOptions, setDeveloperOptions] = useState(false);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { typography } = useTheme();
 

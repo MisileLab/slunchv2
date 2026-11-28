@@ -9,7 +9,7 @@ import { showToast } from '@/lib/toast';
 jest.mock('@/components/Container', () => {
   const React = require('react');
   const { View } = require('react-native');
-  return ({ children, ...props }) => React.createElement(View, props, children);
+  return ({ children, ...props }: { children?: unknown }) => React.createElement(View, props, children);
 });
 jest.mock('@/contexts/ThemeContext', () => ({
   useTheme: () => ({
@@ -28,11 +28,11 @@ jest.mock('@/lib/toast', () => ({ showToast: jest.fn() }));
 jest.mock('react-native-touchable-scale', () => {
   const React = require('react');
   const { View } = require('react-native');
-  return ({ children, ...props }) => {
+  return ({ children, ...props }: { children?: unknown }) => {
     const hasSaveLabel = (node: unknown): boolean => {
       if (Array.isArray(node)) return node.some(hasSaveLabel);
       if (!React.isValidElement(node)) return node === '저장';
-      return hasSaveLabel(node.props.children);
+      return hasSaveLabel((node as { props: { children?: unknown } }).props.children);
     };
     return React.createElement(View, { ...props, testID: hasSaveLabel(children) ? 'share-save-button' : 'share-touchable' }, children);
   };
@@ -43,7 +43,7 @@ jest.mock('react-native-view-shot', () => {
   const capture = jest.fn();
   return {
     __esModule: true,
-    default: React.forwardRef((props, ref) => {
+    default: React.forwardRef((props: { children?: unknown }, ref: unknown) => {
       React.useImperativeHandle(ref, () => ({ capture }));
       return React.createElement(View, props, props.children);
     }),
