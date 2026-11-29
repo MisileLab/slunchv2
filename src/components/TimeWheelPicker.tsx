@@ -19,7 +19,7 @@ interface TimeWheelPickerProps {
   onDateChange: (date: Date) => void;
 }
 
-const TimeWheelPicker = ({ date, onDateChange }: TimeWheelPickerProps) => {
+export default function TimeWheelPicker({ date, onDateChange }: TimeWheelPickerProps) {
   const { theme, isDark } = useTheme();
 
   const hour24 = date.getHours();
@@ -50,6 +50,4 @@ const TimeWheelPicker = ({ date, onDateChange }: TimeWheelPickerProps) => {
       <WheelPicker {...common} data={MINUTES} value={minute} onValueChanged={({ item }) => update(period, hour12, item.value)} />
     </View>
   );
-};
-
-export default TimeWheelPicker;
+}
