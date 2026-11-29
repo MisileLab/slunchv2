@@ -1,5 +1,7 @@
 name: Verify Android release
 
+# workflow_dispatch: build and verify only.
+# Pushing a vX.Y.Z tag: build and verify, then publish a GitHub release and a Google Play draft.
 on:
   workflow_dispatch:
     inputs:
@@ -7,6 +9,9 @@ on:
         description: Exact 40-character commit SHA to verify
         required: true
         type: string
+  push:
+    tags:
+      - 'v*.*.*'
 
 permissions:
   contents: read
@@ -30,7 +35,9 @@ jobs:
         id: preflight
         shell: bash
         env:
-          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          EXPECTED_SHA: ${{ inputs.expected_sha || github.sha }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           if [[ ! "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]; then
@@ -40,6 +47,13 @@ jobs:
           actual_sha=$(git rev-parse HEAD)
           [[ "$actual_sha" == "$EXPECTED_SHA" ]] || { echo "Revision mismatch: expected $EXPECTED_SHA, checked out $actual_sha" >&2; exit 1; }
           echo "Revision: $actual_sha" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$REF_TYPE" == "tag" ]]; then
+            want="${REF_NAME#v}"
+            pkg=$(node -p 'require("./package.json").version')
+            gradle=$(sed -nE 's/^[[:space:]]*versionName "([^"]+)".*/\1/p' android/app/build.gradle)
+            [[ "$pkg" == "$want" && "$gradle" == "$want" ]] || { echo "Tag $REF_NAME does not match package.json ($pkg) / versionName ($gradle)" >&2; exit 1; }
+            echo "Release tag: $REF_NAME" >> "$GITHUB_STEP_SUMMARY"
+          fi
           free_kb=$(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
           if ((free_kb < 25 * 1024 * 1024)); then
             sdk="$ANDROID_HOME/ndk"
@@ -73,9 +87,13 @@ jobs:
           IOS_SCHEDULE_NATIVE_AD_UNIT_ID: ${{ secrets.IOS_SCHEDULE_NATIVE_AD_UNIT_ID }}
           IOS_MEAL_NATIVE_AD_UNIT_ID: ${{ secrets.IOS_MEAL_NATIVE_AD_UNIT_ID }}
           IOS_NOTI_NATIVE_AD_UNIT_ID: ${{ secrets.IOS_NOTI_NATIVE_AD_UNIT_ID }}
+          SERVICE_ACCOUNT_JSON: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+          REF_TYPE: ${{ github.ref_type }}
         run: |
           set -euo pipefail
           missing=()
+          # Publishing needs the Play service account too; check it now instead of after a 20-minute build.
+          if [[ "$REF_TYPE" == "tag" && -z "$SERVICE_ACCOUNT_JSON" ]]; then missing+=(SERVICE_ACCOUNT_JSON); fi
           for name in GOOGLE_SERVICES_JSON KEYSTORE_BASE64 RN_UPLOAD_STORE_PASSWORD RN_UPLOAD_KEY_ALIAS RN_UPLOAD_KEY_PASSWORD API_BASE_URL ANDROID_HOME_BANNER_AD_UNIT_ID ANDROID_NOTI_BANNER_AD_UNIT_ID ANDROID_SCHEDULE_NATIVE_AD_UNIT_ID ANDROID_MEAL_NATIVE_AD_UNIT_ID ANDROID_NOTI_NATIVE_AD_UNIT_ID IOS_HOME_BANNER_AD_UNIT_ID IOS_NOTI_BANNER_AD_UNIT_ID IOS_SCHEDULE_NATIVE_AD_UNIT_ID IOS_MEAL_NATIVE_AD_UNIT_ID IOS_NOTI_NATIVE_AD_UNIT_ID; do
             [[ -n "${!name}" ]] || missing+=("$name")
           done
@@ -224,6 +242,25 @@ jobs:
             echo "AAB SHA-256: $(sha256sum "$aab" | cut -d' ' -f1)"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Stage release artifacts
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/release"
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/release/app.apk"
+          cp android/app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/release/app.aab"
+          (cd "$RUNNER_TEMP/release" && sha256sum app.apk app.aab > sha256sum.txt)
+
+      - name: Upload release artifacts
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Summarize outcome and clean secrets
         if: always()
         shell: bash
@@ -237,3 +274,37 @@ jobs:
             echo "APK present: $([[ -s android/app/build/outputs/apk/release/app-release.apk ]] && echo yes || echo no)"
             echo "AAB present: $([[ -s android/app/build/outputs/bundle/release/app-release.aab ]] && echo yes || echo no)"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: android-release
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Download release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: android-release
+          path: release
+
+      - name: Create GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          cd release
+          sha256sum -c sha256sum.txt
+          gh release create "$TAG" app.apk app.aab sha256sum.txt -R "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --generate-notes
+
+      - name: Upload to Google Play (draft)
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+          packageName: kr.ny64.slunchv2
+          releaseFiles: release/app.aab
+          status: draft
+          releaseName: ${{ github.ref_name }}
