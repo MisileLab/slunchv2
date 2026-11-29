@@ -1,7 +1,7 @@
 name: Verify Android release
 
 # workflow_dispatch: build and verify only.
-# Pushing a vX.Y.Z tag: build and verify, then publish a GitHub release and a Google Play draft.
+# Pushing a vX.Y.Z tag: build and verify, then publish a GitHub release and roll out to the Play testing track "베타 테스트".
 on:
   workflow_dispatch:
     inputs:
@@ -300,11 +300,12 @@ jobs:
           sha256sum -c sha256sum.txt
           gh release create "$TAG" app.apk app.aab sha256sum.txt -R "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --generate-notes
 
-      - name: Upload to Google Play (draft)
+      - name: Roll out to Google Play testing track (베타 테스트)
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.SERVICE_ACCOUNT_JSON }}
           packageName: kr.ny64.slunchv2
           releaseFiles: release/app.aab
-          status: draft
+          track: 베타 테스트
+          status: completed
           releaseName: ${{ github.ref_name }}
