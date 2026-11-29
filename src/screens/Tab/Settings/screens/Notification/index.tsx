@@ -1,12 +1,12 @@
 import dayjs from 'dayjs';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Keyboard, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import DatePicker from 'react-native-date-picker';
+import { Alert, Keyboard, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import Content from '../../components/Content';
 import { addKeywordNotification, addMealNotification, addTimetableNotification, checkMealNotification, editKeywordNotification, editMealNotification, editTimetableTime, removeKeywordNotification, removeMealNotification, removeTimetableNotification } from '@/api';
 import Card from '@/components/Card';
 import Container from '@/components/Container';
+import TimeWheelPicker from '@/components/TimeWheelPicker';
 import ToggleSwitch from '@/components/ToggleSwitch';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useUser } from '@/contexts/UserContext';
@@ -424,25 +424,8 @@ const Notification = () => {
     }
   };
 
-  // Open bottom sheets after they mount
-  useEffect(() => {
-    if (isMealBottomSheetOpen && mealBottomSheetRef.current) {
-      const timer = setTimeout(() => {
-        mealBottomSheetRef.current?.snapToIndex(0);
-      }, 50);
-      return () => clearTimeout(timer);
-    }
-  }, [isMealBottomSheetOpen]);
-
-  useEffect(() => {
-    if (isTimetableBottomSheetOpen && timetableBottomSheetRef.current) {
-      const timer = setTimeout(() => {
-        timetableBottomSheetRef.current?.snapToIndex(0);
-      }, 50);
-      return () => clearTimeout(timer);
-    }
-  }, [isTimetableBottomSheetOpen]);
-
+  // The meal and timetable sheets mount at index 0 and animate open on mount.
+  // A delayed snapToIndex(0) could be dropped, leaving the open flag stuck at true.
   useEffect(() => {
     if (isKeywordBottomSheetOpen && keywordBottomSheetRef.current) {
       const timer = setTimeout(() => {
@@ -451,6 +434,10 @@ const Notification = () => {
       return () => clearTimeout(timer);
     }
   }, [isKeywordBottomSheetOpen]);
+
+  // On Android the sheet's content pan gesture swallows the wheel picker's drag
+  // (quidone/react-native-wheel-picker#5), so only the handle drags the sheet there.
+  const wheelSheetContentPanning = Platform.OS !== 'android';
 
   const renderBackdrop = useCallback((props: any) => <BottomSheetBackdrop {...props} pressBehavior="close" disappearsOnIndex={-1} />, []);
 
@@ -544,8 +531,9 @@ const Notification = () => {
         <BottomSheet
           backdropComponent={renderBackdrop}
           ref={mealBottomSheetRef}
-          index={-1}
+          index={0}
           enablePanDownToClose
+          enableContentPanningGesture={wheelSheetContentPanning}
           onChange={handleMealSheetChanges}
           onClose={() => setIsBottomSheetOpen(false)}
           backgroundStyle={{ backgroundColor: theme.card, borderTopLeftRadius: 16, borderTopRightRadius: 16 }}
@@ -557,7 +545,7 @@ const Notification = () => {
               <Text style={[typography.subtitle, { color: theme.primaryText, fontWeight: '600', alignSelf: 'flex-start' }]}>급식 알림 시간</Text>
               <Text style={[typography.body, { color: theme.primaryText, fontWeight: '300', alignSelf: 'flex-start' }]}>급식 알림을 받을 시간을 설정해보세요.</Text>
             </View>
-            <DatePicker mode="time" date={mealTime} theme="dark" dividerColor={theme.secondaryText} onDateChange={setMealTime} />
+            <TimeWheelPicker date={mealTime} onDateChange={setMealTime} />
           </BottomSheetView>
         </BottomSheet>
       )}
@@ -566,8 +554,9 @@ const Notification = () => {
         <BottomSheet
           backdropComponent={renderBackdrop}
           ref={timetableBottomSheetRef}
-          index={-1}
+          index={0}
           enablePanDownToClose
+          enableContentPanningGesture={wheelSheetContentPanning}
           onChange={handleTimetableSheetChanges}
           onClose={() => setIsTimetableBottomSheetOpen(false)}
           backgroundStyle={{ backgroundColor: theme.card, borderTopLeftRadius: 16, borderTopRightRadius: 16 }}
@@ -579,7 +568,7 @@ const Notification = () => {
               <Text style={[typography.subtitle, { color: theme.primaryText, fontWeight: '600', alignSelf: 'flex-start' }]}>시간표 알림 시간</Text>
               <Text style={[typography.body, { color: theme.primaryText, fontWeight: '300', alignSelf: 'flex-start' }]}>원하는 시간으로 설정해보세요.</Text>
             </View>
-            <DatePicker mode="time" date={timetableTime} theme="dark" dividerColor={theme.secondaryText} onDateChange={setTimetableTime} />
+            <TimeWheelPicker date={timetableTime} onDateChange={setTimetableTime} />
           </BottomSheetView>
         </BottomSheet>
       )}
