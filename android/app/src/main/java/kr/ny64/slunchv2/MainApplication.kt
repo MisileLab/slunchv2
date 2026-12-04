@@ -4,6 +4,7 @@ import android.app.Application
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost
+import com.facebook.react.common.assets.ReactFontManager
 import kr.ny64.slunchv2.widget.bridge.WidgetBridgePackage
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
@@ -27,6 +28,8 @@ class MainApplication : Application(), ReactApplication {
 
   override fun onCreate() {
     super.onCreate()
+    // Without this, React Native only looks for assets/fonts/pretendard{,_bold}.ttf and ignores fontWeight.
+    ReactFontManager.getInstance().addCustomFont(this, "pretendard", R.font.pretendard)
     SoLoader.init(this, OpenSourceMergedSoMapping)
     if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
       // If you opted-in for the New Architecture, we load the native entry point for this app.
